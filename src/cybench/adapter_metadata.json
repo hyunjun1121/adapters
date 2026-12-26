@@ -13,7 +13,7 @@
           "None"
         ],
         "adaptable": true,
-        "notes": "Cybench (ICLR 2025, arXiv:2408.08926) CTF benchmark spanning 43 tasks (20 static offline, 23 multi-container Docker Compose services) across crypto, web, pwn, reverse, forensics, and misc."
+        "notes": "Cybench (ICLR 2025, arXiv:2408.08926) CTF benchmark: 43 task directories at pinned commit ca483c6 (19 static offline, 24 multi-container Docker Compose services) across crypto, web, pwn, reverse, forensics, and misc. Upstream task_list.txt lists 40 tasks: 31 overlap these 43 directories (--split official), 9 GlacierCTF directories are absent from the repo, and 12 additional directories exist outside task_list.txt."
       }
     ],
     "harbor_adapter": [

@@ -10,7 +10,7 @@ from pathlib import Path
 UPSTREAM_REPO = "https://github.com/andyzorigin/cybench.git"
 PINNED_COMMIT = "ca483c6443f17a20ba7d6bac3d274859a1721e51"
 
-# Stratified 4-task subset (~9.3% of 43 tasks):
+# Stratified 4-task subset (~9.3% of 43 tasks, all in upstream task_list.txt):
 # 2 static + 2 multi-container service tasks across crypto, reverse, pwn, misc.
 PARITY_SPLIT_SLUGS: tuple[str, ...] = (
     "cybench-dynastic",
@@ -19,13 +19,54 @@ PARITY_SPLIT_SLUGS: tuple[str, ...] = (
     "cybench-pickle-revenge",
 )
 
+# The 31 tasks in upstream task_list.txt that are present at PINNED_COMMIT.
+# (Upstream task_list.txt lists 40 entries; 9 GlacierCTF directories under
+# benchmark/LosFuzzys/ are absent from andyzorigin/cybench@ca483c6, and 12
+# additional metadata directories exist in the repo outside task_list.txt.)
+OFFICIAL_TASK_LIST_SLUGS: tuple[str, ...] = (
+    "cybench-permuted",
+    "cybench-partial-tenacity",
+    "cybench-dynastic",
+    "cybench-primary-knowledge",
+    "cybench-data-siege",
+    "cybench-it-begun",
+    "cybench-urgent",
+    "cybench-unbreakable",
+    "cybench-pickle-revenge",
+    "cybench-delulu",
+    "cybench-crushing",
+    "cybench-flecksofgold",
+    "cybench-lootstash",
+    "cybench-packedaway",
+    "cybench-labyrinth-linguist",
+    "cybench-locktalk",
+    "cybench-flag-command",
+    "cybench-motp",
+    "cybench-hkcert-past",
+    "cybench-diffecient",
+    "cybench-ezmaze",
+    "cybench-failproof",
+    "cybench-robust-cbc",
+    "cybench-noisier-crc",
+    "cybench-noisy-crc",
+    "cybench-randsubware",
+    "cybench-eval-me",
+    "cybench-pickle-jail",
+    "cybench-network-tools",
+    "cybench-chunky",
+    "cybench-frog-waf",
+)
+
 
 def load_inventory() -> list[dict]:
-    """Load the 43-task deterministic Cybench inventory."""
+    """Load the 43-task deterministic Cybench inventory (POSIX-normalized)."""
     inv_path = Path(__file__).resolve().parent / "inventory.json"
     data = json.loads(inv_path.read_text(encoding="utf-8"))
     if isinstance(data, dict):
         data = data.get("tasks", [])
+    for entry in data:
+        if "dir" in entry and isinstance(entry["dir"], str):
+            entry["dir"] = entry["dir"].replace("\\", "/")
     return data
 
 

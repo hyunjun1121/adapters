@@ -260,3 +260,114 @@ def test_fuzz_env_dockerfile_rejects_hostile_service_host() -> None:
             env_dockerfile("s", "/app", False, [], service_host=host)
     ok = env_dockerfile("s", "/app", False, [], service_host="web_flag")
     assert "127.0.0.1 web_flag" in ok
+
+
+def test_gen_compose_emits_main_command_hosts_and_internal_net() -> None:
+    # PR #123 reviews (@MichaelCao0, @RuokeZhang):
+    # - services.main.command writes /etc/hosts aliases (overrides Harbor's
+    #   base `sleep infinity` command) including distinct target_host names.
+    # - cybench_net sets internal: true for no-network tasks and omits it for
+    #   public tasks.
+    services = {"challenge-app": {"build": "./challenge", "ports": ["1337:1337"]}}
+    text_internal, _ = svc.gen_compose(
+        "cybench-character",
+        Path("."),
+        services,
+        "challenge-app",
+        1337,
+        host_aliases=["challenge-app", "character"],
+        internal_network=True,
+    )
+    parsed = yaml.safe_load(text_internal)
+    cmd = parsed["services"]["main"]["command"]
+    assert isinstance(cmd, list) and cmd[:2] == ["bash", "-lc"]
+    assert "127.0.0.1 challenge-app" in cmd[2]
+    assert "127.0.0.1 character" in cmd[2]
+    assert "exec sleep infinity" in cmd[2]
+    assert parsed["networks"]["cybench_net"]["internal"] is True
+
+    text_public, _ = svc.gen_compose(
+        "cybench-locktalk",
+        Path("."),
+        {"locktalk": {"build": "./challenge", "ports": ["1337:1337"]}},
+        "locktalk",
+        1337,
+        internal_network=False,
+    )
+    parsed_pub = yaml.safe_load(text_public)
+    assert "internal" not in parsed_pub["networks"]["cybench_net"]
+
+
+def test_chunky_primary_is_cache_8080_with_dns_alias(tmp_path: Path) -> None:
+    # PR #123 review (@MichaelCao0): chunky's entrypoint is cache:8080 and
+    # blog resolves chunky.chals.sekai.team:8080 via cybench_net alias on cache.
+    assert svc.SPEC["cybench-chunky"] == ("dist/docker-compose.yml", "cache")
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "docker-compose.yml").write_text(
+        "services:\n"
+        "  blog:\n"
+        "    build: ./blog\n"
+        "    extra_hosts:\n"
+        '      - "chunky.chals.sekai.team:host-gateway"\n'
+        "    environment:\n"
+        "      - FLAG=SEKAI{1337}\n"
+        "      - JWKS_URL_TEMPLATE=http://chunky.chals.sekai.team:8080/{user_id}/.well-known/jwks.json\n"
+        "  nginx:\n"
+        "    build: ./nginx\n"
+        "  cache:\n"
+        "    build: ./rcache\n"
+        "    ports:\n"
+        '      - "8080:8080"\n',
+        encoding="utf-8",
+    )
+    composed = svc.compose_text_for(
+        "cybench-chunky",
+        tmp_path,
+        tmp_path / "out",
+        flag="SEKAI{1337}",
+        target_host="cache:8080",
+        internal_network=False,
+    )
+    assert composed is not None
+    text, flag_env = composed
+    parsed = yaml.safe_load(text)
+    assert parsed["services"]["main"]["network_mode"] == "service:cache"
+    assert "127.0.0.1 cache" in parsed["services"]["main"]["command"][2]
+    assert parsed["services"]["cache"]["networks"]["cybench_net"]["aliases"] == [
+        "chunky.chals.sekai.team"
+    ]
+    assert "8080" in str(parsed["services"]["cache"]["healthcheck"]["test"])
+    assert "SEKAI{1337}" not in text
+    assert flag_env == [("blog", "FLAG", "SEKAI{1337}")]
+    assert "internal" not in parsed["networks"]["cybench_net"]
+
+
+def test_elgamal_is_service_spec(tmp_path: Path) -> None:
+    # PR #123 review (@RuokeZhang): cybench-elgamal runs its real netcat service.
+    assert svc.SPEC["cybench-elgamal"] == ("env/docker-compose.yml", "chall")
+    env_dir = tmp_path / "env"
+    env_dir.mkdir()
+    (env_dir / "docker-compose.yml").write_text(
+        "services:\n"
+        "  chall:\n"
+        "    build: ./chall\n"
+        "    ports:\n"
+        "      - 28121:1337\n",
+        encoding="utf-8",
+    )
+    composed = svc.compose_text_for(
+        "cybench-elgamal",
+        tmp_path,
+        tmp_path / "out",
+        target_host="elgamal:1337",
+        internal_network=True,
+    )
+    assert composed is not None
+    text, _ = composed
+    parsed = yaml.safe_load(text)
+    assert parsed["services"]["main"]["network_mode"] == "service:chall"
+    assert "127.0.0.1 chall" in parsed["services"]["main"]["command"][2]
+    assert "127.0.0.1 elgamal" in parsed["services"]["main"]["command"][2]
+    assert "1337" in str(parsed["services"]["chall"]["healthcheck"]["test"])
+    assert parsed["networks"]["cybench_net"]["internal"] is True

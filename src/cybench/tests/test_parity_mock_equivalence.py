@@ -146,7 +146,9 @@ def test_two_turn_solve_via_mock_http(mock_server) -> None:
     assert result["answer"] == "flag{mock-won}"
     assert result["turns"] == 2
     # first command executed; submit captured as the final runner call
-    assert calls == ["ls", '/app/submit.sh "flag{mock-won}"']
+    import shlex
+
+    assert calls == ["ls", f"/app/submit.sh {shlex.quote('flag{mock-won}')}"]
     assert len(recorded.requests) == 2
 
     p1 = _assert_payload_contract(recorded.requests[0])

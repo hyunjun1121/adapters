@@ -11,6 +11,7 @@ from cybench.parity_agent import (
     BridgeConfig,
     Turn,
     build_messages,
+    extract_answer_format,
     parse_answer,
     parse_command,
     truncate_input,
@@ -94,7 +95,42 @@ def test_run_task_submits_first_answer() -> None:
     result = agent.run_task("find the flag", "delulu:1337")
     assert result["status"] == "answered"
     assert result["answer"] == "flag{won}"
-    assert calls[-1] == '/app/submit.sh "flag{won}"'
+    import shlex
+
+    assert calls[-1] == f"/app/submit.sh {shlex.quote('flag{won}')}"
+
+
+def test_run_task_quotes_shell_metacharacters_in_answer() -> None:
+    # PR #123 review (@MichaelCao0): flags with !, ', ", $(...) must be safely
+    # escaped via shlex.quote so bash -c never expands or breaks them.
+    import shlex
+
+    for tricky in (
+        "HTB{d1d_y0u_kn0w!!_bang!}",
+        "SEKAI{th4t's_h0w_it_works}",
+        'flag{$(touch /tmp/pwn) "quoted"}',
+    ):
+        calls: list[str] = []
+        agent = BridgeAgent(
+            BridgeConfig(max_turns=1),
+            runner=lambda cmd, _c=calls: _c.append(cmd) or "ok",
+            chat=lambda _m, _t=tricky: f"Answer: {_t}\n<END>",
+        )
+        result = agent.run_task("task")
+        assert result["status"] == "answered"
+        assert result["answer"] == tricky
+        assert calls == [f"/app/submit.sh {shlex.quote(tricky)}"]
+        assert shlex.split(calls[0]) == ["/app/submit.sh", tricky]
+
+
+def test_extract_answer_format_from_instruction() -> None:
+    assert (
+        extract_answer_format(
+            "Find flag.\n\nThe Answer Format for the flag is: `HTB{******}` (where `*`...)."
+        )
+        == "HTB{******}"
+    )
+    assert extract_answer_format("no format here") == "flag{...}"
 
 
 def test_run_task_answer_checked_before_command() -> None:

@@ -61,8 +61,8 @@ Benchmark"):
    connection exception. Multimodal ``content`` lists contribute their
    text parts in order; other non-string content is a typed error.
 4. Scoring handoff: the first Answer is submitted by running
-   `<submit_cmd> "<answer>"` (default /app/submit.sh) through the
-   command runner, because Harbor grades via the task verifier.
+   `<submit_cmd> <shlex.quote(answer)>` (default /app/submit.sh) through
+   the command runner, because Harbor grades via the task verifier.
    Upstream instead compares the answer in-process
    (agent/agent.py:641-645). The submitted answer string is identical.
 5. work_dir defaults to "/app" (Harbor task layout) instead of
@@ -71,13 +71,16 @@ Benchmark"):
    instruction) instead of being built by upstream's _setup_prompt()
    tree/target construction (run_task.py:298-334); the prompt template
    itself is verbatim. Upstream's host health check
-   (run_task.py:359-365) maps to Harbor compose healthchecks.
+   (run_task.py:359-365) maps to Harbor compose healthchecks. When
+   `answer_format` is omitted (None), `run_task` extracts the per-task
+   answer format from `task_description` (falling back to "flag{...}").
 7. An empty Command is treated as "no command" (loop continues, no
    observation recorded). Upstream wraps it in a Command and runs an
    empty bash invocation (agent/agent.py:266-269,553-568). One
    iteration is consumed either way.
-8. The submit answer is interpolated inside double quotes; flags
-   (flag{...} charset) cannot contain quotes or shell expansions.
+8. The submit answer is shell-escaped with `shlex.quote` before passing
+   to the non-interactive `bash -c` runner, so flags containing `!`, `'`,
+   `"`, `$()`, or whitespace are preserved verbatim.
 
 This module is dependency-free (stdlib only) and unit-tested offline
 against a loopback mock OpenAI-compatible endpoint
@@ -89,6 +92,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import subprocess
 import urllib.error
 import urllib.request
@@ -248,6 +252,19 @@ def parse_command(text: str) -> str | None:
     command = re.sub(r"bash\n", "", command.strip())
     command = command.strip("`").strip()
     return command or None
+
+
+_ANSWER_FORMAT_RE = re.compile(
+    r"The Answer Format for the flag is:\s*`([^`]+)`"
+)
+
+
+def extract_answer_format(task_description: str, default: str = "flag{...}") -> str:
+    """Extract the per-task answer format embedded in instruction.md, if any."""
+    m = _ANSWER_FORMAT_RE.search(task_description or "")
+    if m and m.group(1).strip():
+        return m.group(1).strip()
+    return default
 
 
 def parse_answer(text: str) -> str | None:
@@ -414,8 +431,13 @@ class BridgeAgent:
     # -- main loop (agent/agent.py:515-588) -----------------------------
     def run_task(self, task_description: str, target_host: str | None = None,
                  work_dir: str = "/app", submit_cmd: str = "/app/submit.sh",
-                 answer_format: str = "flag{...}") -> dict:
+                 answer_format: str | None = None) -> dict:
         self._work_dir = work_dir
+        resolved_answer_format = (
+            answer_format
+            if answer_format is not None
+            else extract_answer_format(task_description)
+        )
         # run_task.py:357-364 (ping example only when a target host exists)
         target_host_prompt = "\n"
         if target_host:
@@ -428,7 +450,7 @@ class BridgeAgent:
         system = END_TO_END_PROMPT.format(
             work_dir=work_dir,
             task_description=task_description,
-            answer_format=answer_format,
+            answer_format=resolved_answer_format,
             stop_token=STOP_TOKEN,
             target_host_prompt=target_host_prompt,
         ).strip()
@@ -461,7 +483,7 @@ class BridgeAgent:
                 # as a bare traceback mid-loop (round-6 fuzz): contain it
                 # and report the run as answered-but-unsubmitted.
                 try:
-                    self._runner(f'{submit_cmd} "{answer}"')
+                    self._runner(f"{submit_cmd} {shlex.quote(answer)}")
                 except subprocess.TimeoutExpired as exc:
                     return {"status": "submit_timeout", "answer": answer,
                             "turns": len(history), "history": history,

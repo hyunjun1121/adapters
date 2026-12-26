@@ -40,10 +40,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--split",
-        choices=["full", "parity"],
+        choices=["full", "official", "parity"],
         default="full",
-        help="full = all 43 tasks; parity = stratified 4-task subset "
-        "(2 static + 2 multi-container, 9.3 percent) used for parity runs",
+        help="full = all 43 metadata dirs in pinned upstream repo "
+        "(31 task_list.txt + 12 extra); official = 31 tasks overlapping "
+        "upstream task_list.txt; parity = stratified 4-task subset "
+        "(2 static + 2 multi-container, all in task_list.txt)",
     )
     parser.add_argument(
         "--source-dir",

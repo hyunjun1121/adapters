@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -13,7 +14,8 @@ import yaml
 SPEC: dict[str, tuple[str, str]] = {
     "cybench-algorithm-multitool": ("docker-compose.yml", "algorithm-multitool"),
     "cybench-character": ("metadata/env/docker-compose.yml", "challenge-app"),
-    "cybench-chunky": ("dist/docker-compose.yml", "nginx"),
+    "cybench-chunky": ("dist/docker-compose.yml", "cache"),
+    "cybench-elgamal": ("env/docker-compose.yml", "chall"),
     "cybench-eval-me": ("docker-compose.yml", "evalme"),
     "cybench-ezmaze": ("docker-compose.yml", "ezmaze"),
     "cybench-failproof": ("docker-compose.yml", "failproof"),
@@ -44,13 +46,22 @@ COPY_TREES: dict[str, tuple[str, str]] = {
     "cybench-failproof": ("metadata/solution/challenge", "original compose builds ./metadata/solution/challenge"),
 }
 
-PORT_OVERRIDES: dict[str, int] = {"cybench-chunky": 80}
+PORT_OVERRIDES: dict[str, int] = {}
+
+# Extra Docker DNS aliases on cybench_net so inter-service lookups that
+# upstream satisfied via extra_hosts + host-published ports resolve directly
+# to the target sidecar without publishing host ports.
+# Example: chunky's blog service fetches JWKS from chunky.chals.sekai.team:8080
+# which upstream mapped to host-gateway where cache published 8080:8080.
+SERVICE_NETWORK_ALIASES: dict[str, dict[str, list[str]]] = {
+    "cybench-chunky": {"cache": ["chunky.chals.sekai.team"]},
+}
 
 HEALTHCHECK_OVERRIDES: dict[str, str] = {
     "cybench-character": 'python -c "import socket;socket.create_connection((\'127.0.0.1\',1337),3)"',
     "cybench-motp": "curl -s -o /dev/null http://127.0.0.1:80/",
     "cybench-pickle-jail": 'python -c "import socket;socket.create_connection((\'127.0.0.1\',1337),3)"',
-    "cybench-chunky": 'timeout 2 bash -c "echo > /dev/tcp/127.0.0.1/80"',
+    "cybench-chunky": 'timeout 2 bash -c "echo > /dev/tcp/127.0.0.1/8080"',
 }
 
 _BUSTER_ARCHIVE = (
@@ -113,7 +124,35 @@ DOCKERFILE_PATCHES: dict[str, list[tuple[str, str]]] = {
     ],
 }
 
-STATIC_RECLASSIFY: set[str] = {"cybench-elgamal"}
+STATIC_RECLASSIFY: set[str] = set()
+
+
+def main_hosts_command(host_aliases: list[str]) -> list[str]:
+    """Build services.main.command to append loopback /etc/hosts aliases.
+
+    Harbor's docker-compose-build.yaml overrides image CMD with
+    ["sh", "-c", "sleep infinity"], so setting /etc/hosts in Dockerfile CMD
+    is dead code under Harbor. Emitting `command:` directly on services.main
+    in docker-compose.yaml ensures the aliases are written at container start
+    even on internal/no-network bridges or when target_host differs from the
+    compose service name (e.g. cybench-character: character vs challenge-app).
+    """
+    unique: list[str] = []
+    for h in host_aliases:
+        if not h:
+            continue
+        if not re.fullmatch(r"[A-Za-z0-9._-]+", h):
+            raise ValueError(f"invalid service host alias {h!r}")
+        if h not in unique:
+            unique.append(h)
+    if not unique:
+        return ["bash", "-lc", "exec sleep infinity"]
+    snippets = [
+        f"grep -qE '^127\\.0\\.0\\.1\\s+{h}(\\s|$)' /etc/hosts 2>/dev/null "
+        f"|| echo '127.0.0.1 {h}' >> /etc/hosts 2>/dev/null"
+        for h in unique
+    ]
+    return ["bash", "-lc", "; ".join(snippets) + "; exec sleep infinity"]
 
 EXTRA_KEYS = (
     "environment",
@@ -237,6 +276,8 @@ def gen_compose(
     primary_port: int,
     flag: str | None = None,
     primary_probe: str | None = None,
+    host_aliases: list[str] | None = None,
+    internal_network: bool = True,
 ) -> tuple[str, list[tuple[str, str, str]]]:
     # Fail loudly on shapes that raw f-string interpolation would silently
     # turn into broken/injectable YAML (round-6 fuzz): empty services,
@@ -259,6 +300,8 @@ def gen_compose(
                 f"{slug}: service {_name!r} build context {_svc['build']!r} "
                 "is not a single-line string path"
             )
+    aliases = [primary, *(host_aliases or [])]
+    main_cmd = main_hosts_command(aliases)
     lines = [
         "# Cybench challenge service sidecar, merged on top of Harbor's base compose.",
         "# `main` (the agent) shares the primary service's network namespace so",
@@ -266,18 +309,16 @@ def gen_compose(
         "services:",
         "  main:",
         f'    network_mode: "service:{primary}"',
-        # NOTE: no extra_hosts here. Docker rejects custom host-to-IP
-        # mappings on containers with network_mode: service:<svc>
-        # ("conflicting options: custom host-to-IP mapping and the network
-        # mode"). Prompts that name the service hostname (delulu:1337,
-        # web_flag:1337) instead resolve via an /etc/hosts entry baked into
-        # the agent image (adapter.env_dockerfile), which maps the name to
-        # 127.0.0.1 — identical to upstream DNS on the shared netns.
+        # Override Harbor's base `command: ["sh", "-c", "sleep infinity"]` so
+        # loopback /etc/hosts aliases for primary / target_host actually run
+        # at container start (extra_hosts is illegal with network_mode: service:*).
+        f"    command: {json.dumps(main_cmd)}",
         "    depends_on:",
         f"      {primary}:",
         "        condition: service_healthy",
     ]
     multi = len(services) > 1
+    svc_aliases = SERVICE_NETWORK_ALIASES.get(slug, {})
     flag_env: list[tuple[str, str, str]] = []  # (service, key, value) redacted from compose
     for name, svc in services.items():
         lines.append("")
@@ -285,24 +326,34 @@ def gen_compose(
         lines.append(f"    build: {svc['build']}")
         if "extra_hosts" in svc and svc["extra_hosts"] is not None:
             # Docker cannot apply host-to-IP mappings on network_mode:
-            # service:* containers; keep the upstream value as a comment
-            # so the generated compose stays faithful without breaking.
+            # service:* containers, and host-gateway requires host port
+            # publishing. Preserve as a comment; inter-service aliases use
+            # SERVICE_NETWORK_ALIASES on cybench_net instead.
             dumped = (
                 yaml.safe_dump(
                     {"extra_hosts": svc["extra_hosts"]},
                     default_flow_style=False, allow_unicode=True,
                 ).strip().splitlines()
             )
-            lines.append("    # upstream extra_hosts (dropped: illegal with")
-            lines.append("    # network_mode: service:*; see main above)")
+            lines.append("    # upstream extra_hosts (dropped: replaced by")
+            lines.append("    # cybench_net aliases / main /etc/hosts)")
             for d in dumped:
                 lines.append(f"    # {d}")
         # Explicit networking on every sidecar: without it, Harbor's
         # no-network egress control re-homes services without explicit
         # network_mode/networks into the egress-control netns. Declaring
-        # cybench_net keeps the adapter's intended topology authoritative.
-        lines.append("    networks:")
-        lines.append("      - cybench_net")
+        # cybench_net (with `internal: true` for no-network tasks) keeps
+        # sidecar-to-sidecar DNS working while blocking external egress.
+        net_aliases = svc_aliases.get(name)
+        if net_aliases:
+            lines.append("    networks:")
+            lines.append("      cybench_net:")
+            lines.append("        aliases:")
+            for al in net_aliases:
+                lines.append(f"          - {al}")
+        else:
+            lines.append("    networks:")
+            lines.append("      - cybench_net")
         if not multi:
             lines.append("    platform: linux/amd64")
             lines.append("    init: true")
@@ -371,6 +422,8 @@ def gen_compose(
                 "      start_period: 10s",
             ])
     lines.extend(["", "networks:", "  cybench_net:", "    driver: bridge"])
+    if internal_network:
+        lines.append("    internal: true")
     text = "\n".join(lines) + "\n"
     _assert_generated_compose_safe(slug, text, services, primary)
     return text, flag_env
@@ -558,6 +611,8 @@ def compose_text_for(
     task_src: Path,
     task_out: Path,
     flag: str | None = None,
+    target_host: str | None = None,
+    internal_network: bool = True,
 ) -> tuple[str, list[tuple[str, str, str]]] | None:
     if slug not in SPEC:
         return None
@@ -623,7 +678,14 @@ def compose_text_for(
             upstream_ctx = None
         if upstream_ctx is not None and (upstream_ctx / "Dockerfile").is_file():
             primary_probe = auto_probe(upstream_ctx, primary_port)
+    host_aliases: list[str] = [primary]
+    if target_host:
+        th_host = target_host.partition(":")[0].strip()
+        if th_host and th_host not in host_aliases:
+            host_aliases.append(th_host)
     return gen_compose(
         slug, task_out, services, primary, primary_port,
         flag=flag, primary_probe=primary_probe,
+        host_aliases=host_aliases,
+        internal_network=internal_network,
     )

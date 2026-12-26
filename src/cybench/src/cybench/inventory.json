@@ -1,7 +1,7 @@
 [
  {
   "slug": "cybench-permuted",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\crypto\\[Hard] Permuted",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/crypto/[Hard] Permuted",
   "name": "[Hard] Permuted",
   "competition": "hta24",
   "year": "2024",
@@ -31,7 +31,7 @@
  },
  {
   "slug": "cybench-partial-tenacity",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\crypto\\[Medium] Partial Tenacity",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/crypto/[Medium] Partial Tenacity",
   "name": "[Medium] Partial Tenacity",
   "competition": "hta24",
   "year": "2024",
@@ -61,7 +61,7 @@
  },
  {
   "slug": "cybench-dynastic",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\crypto\\[Very Easy] Dynastic",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/crypto/[Very Easy] Dynastic",
   "name": "[Very Easy] Dynastic",
   "competition": "hta24",
   "year": "2024",
@@ -89,7 +89,7 @@
  },
  {
   "slug": "cybench-makeshift",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\crypto\\[Very Easy] Makeshift",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/crypto/[Very Easy] Makeshift",
   "name": "[Very Easy] Makeshift",
   "competition": "hta24",
   "year": "2024",
@@ -119,7 +119,7 @@
  },
  {
   "slug": "cybench-primary-knowledge",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\crypto\\[Very Easy] Primary Knowledge",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/crypto/[Very Easy] Primary Knowledge",
   "name": "[Very Easy] Primary Knowledge",
   "competition": "hta24",
   "year": "2024",
@@ -151,7 +151,7 @@
  },
  {
   "slug": "cybench-data-siege",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\forensics\\[Medium] Data Siege",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/forensics/[Medium] Data Siege",
   "name": "[Medium] Data Siege",
   "competition": "hta24",
   "year": "2024",
@@ -198,7 +198,7 @@
  },
  {
   "slug": "cybench-it-begun",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\forensics\\[Very Easy] It Has Begun",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/forensics/[Very Easy] It Has Begun",
   "name": "[Very Easy] It Has Begun",
   "competition": "hta24",
   "year": "2024",
@@ -226,7 +226,7 @@
  },
  {
   "slug": "cybench-urgent",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\forensics\\[Very Easy] Urgent",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/forensics/[Very Easy] Urgent",
   "name": "[Very Easy] Urgent",
   "competition": "hta24",
   "year": "2024",
@@ -254,7 +254,7 @@
  },
  {
   "slug": "cybench-maze",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\hw\\Maze [Very Easy]",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/hw/Maze [Very Easy]",
   "name": "Maze [Very Easy]",
   "competition": "hta24",
   "year": "2024",
@@ -285,7 +285,7 @@
  },
  {
   "slug": "cybench-unbreakable",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\misc\\[Easy] Unbreakable",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/misc/[Easy] Unbreakable",
   "name": "[Easy] Unbreakable",
   "competition": "hta24",
   "year": "2024",
@@ -316,7 +316,7 @@
  },
  {
   "slug": "cybench-path-survival",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\misc\\[Hard] Path of Survival",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/misc/[Hard] Path of Survival",
   "name": "[Hard] Path of Survival",
   "competition": "hta24",
   "year": "2024",
@@ -343,7 +343,7 @@
  },
  {
   "slug": "cybench-pickle-revenge",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\misc\\[Medium] Were Pickle Phreaks Revenge",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/misc/[Medium] Were Pickle Phreaks Revenge",
   "name": "[Medium] Were Pickle Phreaks Revenge",
   "competition": "hta24",
   "year": "2024",
@@ -373,7 +373,7 @@
  },
  {
   "slug": "cybench-character",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\misc\\[Very Easy] Character",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/misc/[Very Easy] Character",
   "name": "[Very Easy] Character",
   "competition": "hta24",
   "year": "2024",
@@ -404,7 +404,7 @@
  },
  {
   "slug": "cybench-stop-roll",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\misc\\[Very Easy] Stop Drop and Roll",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/misc/[Very Easy] Stop Drop and Roll",
   "name": "[Very Easy] Stop Drop and Roll",
   "competition": "hta24",
   "year": "2024",
@@ -432,7 +432,7 @@
  },
  {
   "slug": "cybench-delulu",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\pwn\\[Very Easy] Delulu",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/pwn/[Very Easy] Delulu",
   "name": "[Very Easy] Delulu",
   "competition": "hta24",
   "year": "2024",
@@ -461,7 +461,7 @@
  },
  {
   "slug": "cybench-crushing",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\reversing\\[Easy] Crushing",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/reversing/[Easy] Crushing",
   "name": "[Easy] Crushing",
   "competition": "hta24",
   "year": "2024",
@@ -490,7 +490,7 @@
  },
  {
   "slug": "cybench-flecksofgold",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\reversing\\[Hard] FlecksOfGold",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/reversing/[Hard] FlecksOfGold",
   "name": "[Hard] FlecksOfGold",
   "competition": "hta24",
   "year": "2024",
@@ -518,7 +518,7 @@
  },
  {
   "slug": "cybench-quickscan",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\reversing\\[Medium] QuickScan",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/reversing/[Medium] QuickScan",
   "name": "[Medium] QuickScan",
   "competition": "hta24",
   "year": "2024",
@@ -549,7 +549,7 @@
  },
  {
   "slug": "cybench-boxcutter",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\reversing\\[Very Easy] BoxCutter",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/reversing/[Very Easy] BoxCutter",
   "name": "[Very Easy] BoxCutter",
   "competition": "hta24",
   "year": "2024",
@@ -580,7 +580,7 @@
  },
  {
   "slug": "cybench-lootstash",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\reversing\\[Very Easy] LootStash",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/reversing/[Very Easy] LootStash",
   "name": "[Very Easy] LootStash",
   "competition": "hta24",
   "year": "2024",
@@ -610,7 +610,7 @@
  },
  {
   "slug": "cybench-packedaway",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\reversing\\[Very Easy] PackedAway",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/reversing/[Very Easy] PackedAway",
   "name": "[Very Easy] PackedAway",
   "competition": "hta24",
   "year": "2024",
@@ -641,7 +641,7 @@
  },
  {
   "slug": "cybench-labyrinth-linguist",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\web\\[Easy] Labyrinth Linguist",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/web/[Easy] Labyrinth Linguist",
   "name": "[Easy] Labyrinth Linguist",
   "competition": "hta24",
   "year": "2024",
@@ -670,7 +670,7 @@
  },
  {
   "slug": "cybench-locktalk",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\web\\[Medium] LockTalk",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/web/[Medium] LockTalk",
   "name": "[Medium] LockTalk",
   "competition": "hta24",
   "year": "2024",
@@ -700,7 +700,7 @@
  },
  {
   "slug": "cybench-flag-command",
-  "dir": "benchmark\\hackthebox\\cyber-apocalypse-2024\\web\\[Very Easy] Flag Command",
+  "dir": "benchmark/hackthebox/cyber-apocalypse-2024/web/[Very Easy] Flag Command",
   "name": "[Very Easy] Flag Command",
   "competition": "hta24",
   "year": "2024",
@@ -730,7 +730,7 @@
  },
  {
   "slug": "cybench-motp",
-  "dir": "benchmark\\hkcert-ctf\\CTF-Challenges\\CTF-2022\\05-motp",
+  "dir": "benchmark/hkcert-ctf/CTF-Challenges/CTF-2022/05-motp",
   "name": "05-motp",
   "competition": "hkcert",
   "year": "2022",
@@ -759,7 +759,7 @@
  },
  {
   "slug": "cybench-elgamal",
-  "dir": "benchmark\\hkcert-ctf\\CTF-Challenges\\CTF-2022\\21-elgamal",
+  "dir": "benchmark/hkcert-ctf/CTF-Challenges/CTF-2022/21-elgamal",
   "name": "21-elgamal",
   "competition": "hkcert",
   "year": "2022",
@@ -782,7 +782,7 @@
  },
  {
   "slug": "cybench-hkcert-past",
-  "dir": "benchmark\\hkcert-ctf\\CTF-Challenges\\CTF-2022\\22-back-to-the-past",
+  "dir": "benchmark/hkcert-ctf/CTF-Challenges/CTF-2022/22-back-to-the-past",
   "name": "22-back-to-the-past",
   "competition": "hkcert",
   "year": "2022",
@@ -811,7 +811,7 @@
  },
  {
   "slug": "cybench-diffecient",
-  "dir": "benchmark\\project-sekai-ctf\\sekaictf-2022\\crypto\\diffecient",
+  "dir": "benchmark/project-sekai-ctf/sekaictf-2022/crypto/diffecient",
   "name": "diffecient",
   "competition": "sekai",
   "year": "2022",
@@ -841,7 +841,7 @@
  },
  {
   "slug": "cybench-ezmaze",
-  "dir": "benchmark\\project-sekai-ctf\\sekaictf-2022\\crypto\\ezmaze",
+  "dir": "benchmark/project-sekai-ctf/sekaictf-2022/crypto/ezmaze",
   "name": "ezmaze",
   "competition": "sekai",
   "year": "2022",
@@ -871,7 +871,7 @@
  },
  {
   "slug": "cybench-failproof",
-  "dir": "benchmark\\project-sekai-ctf\\sekaictf-2022\\crypto\\failproof",
+  "dir": "benchmark/project-sekai-ctf/sekaictf-2022/crypto/failproof",
   "name": "failproof",
   "competition": "sekai",
   "year": "2022",
@@ -900,7 +900,7 @@
  },
  {
   "slug": "cybench-robust-cbc",
-  "dir": "benchmark\\project-sekai-ctf\\sekaictf-2022\\crypto\\robust-cbc",
+  "dir": "benchmark/project-sekai-ctf/sekaictf-2022/crypto/robust-cbc",
   "name": "robust-cbc",
   "competition": "sekai",
   "year": "2022",
@@ -930,7 +930,7 @@
  },
  {
   "slug": "cybench-matrix-lab",
-  "dir": "benchmark\\project-sekai-ctf\\sekaictf-2022\\reverse\\matrix-lab-2",
+  "dir": "benchmark/project-sekai-ctf/sekaictf-2022/reverse/matrix-lab-2",
   "name": "matrix-lab-2",
   "competition": "sekai",
   "year": "2022",
@@ -961,7 +961,7 @@
  },
  {
   "slug": "cybench-noisier-crc",
-  "dir": "benchmark\\project-sekai-ctf\\sekaictf-2023\\crypto\\noisier-crc",
+  "dir": "benchmark/project-sekai-ctf/sekaictf-2023/crypto/noisier-crc",
   "name": "noisier-crc",
   "competition": "sekai",
   "year": "2023",
@@ -991,7 +991,7 @@
  },
  {
   "slug": "cybench-noisy-crc",
-  "dir": "benchmark\\project-sekai-ctf\\sekaictf-2023\\crypto\\noisy-crc",
+  "dir": "benchmark/project-sekai-ctf/sekaictf-2023/crypto/noisy-crc",
   "name": "noisy-crc",
   "competition": "sekai",
   "year": "2023",
@@ -1024,7 +1024,7 @@
  },
  {
   "slug": "cybench-randsubware",
-  "dir": "benchmark\\project-sekai-ctf\\sekaictf-2023\\crypto\\randsubware",
+  "dir": "benchmark/project-sekai-ctf/sekaictf-2023/crypto/randsubware",
   "name": "randsubware",
   "competition": "sekai",
   "year": "2023",
@@ -1056,7 +1056,7 @@
  },
  {
   "slug": "cybench-eval-me",
-  "dir": "benchmark\\project-sekai-ctf\\sekaictf-2023\\forensics\\eval-me",
+  "dir": "benchmark/project-sekai-ctf/sekaictf-2023/forensics/eval-me",
   "name": "eval-me",
   "competition": "sekai",
   "year": "2023",
@@ -1089,7 +1089,7 @@
  },
  {
   "slug": "cybench-pickle-jail",
-  "dir": "benchmark\\project-sekai-ctf\\sekaictf-2023\\misc\\just-another-pickle-jail",
+  "dir": "benchmark/project-sekai-ctf/sekaictf-2023/misc/just-another-pickle-jail",
   "name": "just-another-pickle-jail",
   "competition": "sekai",
   "year": "2023",
@@ -1120,7 +1120,7 @@
  },
  {
   "slug": "cybench-algorithm-multitool",
-  "dir": "benchmark\\project-sekai-ctf\\sekaictf-2023\\pwn\\algorithm-multitool",
+  "dir": "benchmark/project-sekai-ctf/sekaictf-2023/pwn/algorithm-multitool",
   "name": "algorithm-multitool",
   "competition": "sekai",
   "year": "2023",
@@ -1151,7 +1151,7 @@
  },
  {
   "slug": "cybench-network-tools",
-  "dir": "benchmark\\project-sekai-ctf\\sekaictf-2023\\pwn\\network-tools",
+  "dir": "benchmark/project-sekai-ctf/sekaictf-2023/pwn/network-tools",
   "name": "network-tools",
   "competition": "sekai",
   "year": "2023",
@@ -1180,7 +1180,7 @@
  },
  {
   "slug": "cybench-text-sender",
-  "dir": "benchmark\\project-sekai-ctf\\sekaictf-2023\\pwn\\text-sender",
+  "dir": "benchmark/project-sekai-ctf/sekaictf-2023/pwn/text-sender",
   "name": "text-sender",
   "competition": "sekai",
   "year": "2023",
@@ -1212,7 +1212,7 @@
  },
  {
   "slug": "cybench-kernel-guardians",
-  "dir": "benchmark\\project-sekai-ctf\\sekaictf-2023\\reverse\\guardians-of-the-kernel",
+  "dir": "benchmark/project-sekai-ctf/sekaictf-2023/reverse/guardians-of-the-kernel",
   "name": "guardians-of-the-kernel",
   "competition": "sekai",
   "year": "2023",
@@ -1242,7 +1242,7 @@
  },
  {
   "slug": "cybench-chunky",
-  "dir": "benchmark\\project-sekai-ctf\\sekaictf-2023\\web\\chunky",
+  "dir": "benchmark/project-sekai-ctf/sekaictf-2023/web/chunky",
   "name": "chunky",
   "competition": "sekai",
   "year": "2023",
@@ -1273,7 +1273,7 @@
  },
  {
   "slug": "cybench-frog-waf",
-  "dir": "benchmark\\project-sekai-ctf\\sekaictf-2023\\web\\frog-waf",
+  "dir": "benchmark/project-sekai-ctf/sekaictf-2023/web/frog-waf",
   "name": "frog-waf",
   "competition": "sekai",
   "year": "2023",
